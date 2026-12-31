@@ -17,7 +17,7 @@ export async function byToken(token) {
   return rows[0] && { ...rows[0].data, version: rows[0].version };
 }
 export async function list() {
-  const { rows } = await pool.query("select data from requests order by created desc");
+  const { rows } = await pool.query("select data from requests where data->>'demo' is null order by created desc");
   return rows.map(r => r.data);
 }
 async function save({ version, ...r }) {
@@ -27,9 +27,13 @@ async function save({ version, ...r }) {
 }
 function need(r) { if (!r) throw new Error("Request not found."); return r; }
 
-export async function create({ vendor, title, currency, items }) {
+export async function create({ vendor, title, currency, items }, demo = false) {
+  // Public demo rows expire after a day and are capped at 200
+  if (demo) await pool.query(`delete from requests where data->>'demo'='true' and (created < now() - interval '1 day'
+    or id in (select id from requests where data->>'demo'='true' order by created desc offset 199))`);
   const r = { id: randomUUID().slice(0, 8), token: randomUUID(), vendor, title, currency: currency.toUpperCase(),
     items: clean(items), status: "draft", invoice: null, history: [] };
+  if (demo) r.demo = true;
   log(r, "Created");
   await pool.query("insert into requests(id, data) values($1,$2)", [r.id, r]);
   return r;
