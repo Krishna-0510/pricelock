@@ -2,6 +2,7 @@ import express from "express";
 import * as db from "./db.js";
 import * as v from "./views.js";
 import { handle } from "./mcp.js";
+import { demo, parseItems } from "./demo.js";
 
 const { DATABASE_URL, APP_USER, APP_PASSWORD, MCP_KEY, BASE_URL, PORT = 3000 } = process.env;
 if (!DATABASE_URL || !APP_USER || !APP_PASSWORD || !MCP_KEY) throw new Error("Set DATABASE_URL, APP_USER, APP_PASSWORD, MCP_KEY");
@@ -14,6 +15,9 @@ const base = req => BASE_URL || `${req.protocol}://${req.get("host")}`;
 
 app.post(`/mcp/${MCP_KEY}`, wrap(handle));
 app.all(`/mcp/${MCP_KEY}`, (req, res) => res.sendStatus(405));
+
+// Public one-page demo, separate from real requests
+app.use("/demo", demo);
 
 // Public approval link, protected by its unguessable token
 app.get("/a/:token", wrap(async (req, res) => {
@@ -45,12 +49,7 @@ app.post("/r/:id/resolve", wrap(async (req, res) => {
   await db.resolve(req.params.id, req.body.key, req.body.decision === "Accepted" ? "Accepted" : "Disputed"); back(req, res);
 }));
 app.post("/r/:id/edit", wrap(async (req, res) => {
-  const items = req.body.items.split("\n").filter(l => l.trim()).map(l => {
-    const [name, qty, price] = l.split("|").map(s => s?.trim());
-    if (!name || !(Number(qty) > 0) || !price || !Number.isFinite(Number(price))) throw new Error(`Check this line: ${l}`);
-    return { name, qty, price };
-  });
-  if (!items.length) throw new Error("Add at least one item.");
+  const items = parseItems(req.body.items);
   await db.update(req.params.id, { vendor: req.body.vendor, title: req.body.title, items }, Number(req.body.version));
   back(req, res);
 }));
