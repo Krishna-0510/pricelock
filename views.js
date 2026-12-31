@@ -48,3 +48,27 @@ Title<input name=title required value="${esc(r.title)}">One item per line: name 
 export const approval = r => page("Approval", `<h1>${esc(r.title)}</h1><p>${esc(r.vendor)}, ${r.status}</p>${itemTable(r)}
 ${r.status === "pending" ? `<form method=post>Your name<input name=who required>
 <button name=decision value=approve>Approve</button> <button name=decision value=reject>Reject</button></form>` : ""}${historyList(r)}`);
+
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 "Segoe UI",system-ui,sans-serif;background:linear-gradient(#14233b 0 180px,#f3f5f9 180px) no-repeat,#f3f5f9;color:#14233b;max-width:860px;min-height:100vh;margin:auto;padding:28px 16px}
+body>p{color:#fff;font-size:22px;margin:0 0 20px}
+main{background:#fff;border-radius:14px;padding:28px;box-shadow:0 10px 30px #14233b22}
+h1{margin:8px 0;font-size:30px;line-height:1.2}h2{margin-top:32px}
+a{color:#2457c5}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:#f3f5f9;font-size:14px;color:#52617a}
+td,th{text-align:left;padding:12px 10px;border-bottom:1px solid #e3e8f0}
+tr:hover td{background:#f8fafd}
+.bad,tr.bad td{background:#fdecea;color:#9b1c10}
+span.bad{padding:3px 10px;border-radius:20px;font-size:13px}
+p.bad{padding:16px;border-left:5px solid #c62d1f;border-radius:8px;font-size:20px}
+input,textarea{font:inherit;width:100%;padding:10px 12px;margin:4px 0 14px;border:1px solid #c9d2e0;border-radius:8px}
+button{font:inherit;font-weight:600;padding:9px 18px;margin:4px 0;background:#2457c5;color:#fff;border:0;border-radius:8px;cursor:pointer}
+button:hover{background:#1a45a3}
+button[value=reject],button[value=Disputed]{background:#b42318}
+button[value=approve],button[value=Accepted]{background:#18794e}
+form.in{display:inline}.scroll{overflow-x:auto}
+summary{cursor:pointer;margin:16px 0;font-weight:600}
+ul{color:#52617a;font-size:14px}
+</style>
